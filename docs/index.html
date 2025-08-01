@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>No-Code Form Builder</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #builder, #preview { padding: 15px; margin-bottom: 20px; border-radius: 8px; background: #f4f4f4; }
+    input, select, button { margin: 6px 0; padding: 8px; width: 100%; max-width: 300px; }
+  </style>
+</head>
+<body>
+
+<h2>No-Code Form Builder</h2>
+
+<div id="builder">
+  <input id="formName" placeholder="Form name"><br>
+  <input id="label" placeholder="Field label"><br>
+  <select id="type">
+    <option value="text">Text</option>
+    <option value="email">Email</option>
+    <option value="number">Number</option>
+  </select><br>
+  <button onclick="addField()">Add Field</button><br><br>
+  <label>Form Background Color:</label>
+  <input type="color" id="formColor" onchange="updateColor()"><br><br>
+  <button onclick="saveForm()">Save Form</button>
+</div>
+
+<h3>Form Preview</h3>
+<form id="preview"></form>
+
+<script>
+  let fields = [];
+
+  function addField() {
+    const label = document.getElementById('label').value;
+    const type = document.getElementById('type').value;
+    fields.push({ label, type });
+
+    const preview = document.getElementById('preview');
+    const labelEl = document.createElement('label');
+    labelEl.textContent = label;
+    const inputEl = document.createElement('input');
+    inputEl.type = type;
+    inputEl.placeholder = label;
+    preview.appendChild(labelEl);
+    preview.appendChild(inputEl);
+    preview.appendChild(document.createElement('br'));
+  }
+
+  function updateColor() {
+    const color = document.getElementById('formColor').value;
+    document.getElementById('preview').style.backgroundColor = color;
+  }
+
+  async function saveForm() {
+    const formName = document.getElementById('formName').value;
+    const color = document.getElementById('formColor').value;
+
+    const response = await fetch('http://localhost:3000/api/forms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: formName, fields, backgroundColor: color })
+    });
+
+    if (response.ok) {
+      alert('Form saved!');
+    } else {
+      alert('Error saving form');
+    }
+  }
+</script>
+
+</body>
+</html>
